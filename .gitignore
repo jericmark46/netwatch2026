@@ -1,0 +1,30 @@
+# Build output
+bin/
+obj/
+dist/
+.publish/
+.testbuild*/
+TestResults/
+
+# Runtime data (created next to the executable)
+logs/
+settings.json
+*.log
+*.csv
+
+# Root portable binary
+/NetWatch.exe
+
+# IDE and editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+*.swp
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store

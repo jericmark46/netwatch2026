@@ -1,0 +1,36 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore .\src\NetWatch\NetWatch.csproj
+
+      - name: Build
+        run: dotnet build .\src\NetWatch\NetWatch.csproj -c Release --no-restore
+
+      - name: Publish portable executable
+        run: dotnet publish .\src\NetWatch\NetWatch.csproj -c Release -o .\dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetWatch-win-x64
+          path: .\dist\NetWatch.exe
+          if-no-files-found: error
