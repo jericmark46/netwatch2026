@@ -24,7 +24,8 @@ No installer, no browser and no cloud account. Everything is stored next to the 
 - **Event log** — newest events first; every check records its status, ping, TCP and DNS results, and
   status, IP, ISP, DNS, network and VPN changes are recorded.
 - **Daily logs** — CSV check history and a plain-text event log, kept for 14 days by default.
-- **Tray notifications** — online / limited / offline transitions.
+- **Desktop notifications** — online / limited / offline transitions appear in a single panel that is
+  updated in place, so repeated changes never stack up. Click it to open the dashboard.
 - **Useful actions** — check now, pause/resume, change check interval, reset network / change IP,
   clear logs and open the logs folder.
 - **Start with Windows** — optional, starts minimized to the tray.
@@ -123,7 +124,7 @@ gateway, dns_v4, dns_v6, mac, vpn_active, vpn_name, error`
 | `HttpProbeUrl` | Google `generate_204` | Captive-portal probe URL |
 | `StartMinimized` | `true` | Start hidden in the tray |
 | `StartWithWindows` | `false` | Register in the current user's Run key |
-| `NotifyOnStatusChange` | `true` | Show tray balloons on status changes |
+| `NotifyOnStatusChange` | `true` | Show a desktop notification on status changes |
 | `GeoCacheMinutes` | `15` | How long ISP/location results are cached |
 | `RetentionDays` | `14` | Days of logs to keep |
 | `HistoryPoints` | `120` | Points kept in the chart |

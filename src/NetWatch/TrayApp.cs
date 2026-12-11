@@ -25,6 +25,9 @@ internal sealed class TrayApp : ApplicationContext
     private bool _paused;
     private bool _exiting;
     private bool _notifiedHidden;
+    private bool _trayCleanedUp;
+    private LinkStatus _trayIconStatus = LinkStatus.Unknown;
+    private bool _trayIconPaused;
     private int _checking;
 
     public TrayApp(bool startMinimized)
@@ -217,9 +220,11 @@ internal sealed class TrayApp : ApplicationContext
     {
         if (_notifiedHidden || !_settings.NotifyOnStatusChange) return;
         _notifiedHidden = true;
-        _tray.ShowBalloonTip(4000, "NetWatch is still running",
-            "Monitoring continues in the background. Use the tray icon to open the dashboard or exit.",
-            ToolTipIcon.Info);
+        NotificationToast.ShowNotification(
+            "Still running in the background",
+            "Monitoring continues. Use the tray icon to open the dashboard or exit.",
+            UiTheme.Accent,
+            ShowDashboard);
     }
 
     private void StartLoop(bool immediate)
@@ -329,31 +334,50 @@ internal sealed class TrayApp : ApplicationContext
 
         if (result.Status == LinkStatus.Offline)
         {
-            _tray.ShowBalloonTip(5000, "Internet connection lost",
+            NotificationToast.ShowNotification(
+                "Internet connection lost",
                 string.IsNullOrWhiteSpace(result.StatusDetail) ? "No internet access" : result.StatusDetail,
-                ToolTipIcon.Warning);
+                UiTheme.Red,
+                ShowDashboard);
         }
         else if (result.Status == LinkStatus.Limited)
         {
-            _tray.ShowBalloonTip(5000, "Limited connectivity", result.StatusDetail, ToolTipIcon.Warning);
+            NotificationToast.ShowNotification(
+                "Limited connectivity",
+                result.StatusDetail,
+                UiTheme.Amber,
+                ShowDashboard);
         }
         else if (previous.Status is LinkStatus.Offline or LinkStatus.Limited)
         {
             string latency = result.LatencyMs is double ms ? $" \u00b7 {ms:0} ms" : "";
-            _tray.ShowBalloonTip(4000, "Internet connection restored",
-                $"{result.StatusDetail}{latency}", ToolTipIcon.Info);
+            NotificationToast.ShowNotification(
+                "Internet connection restored",
+                $"{result.StatusDetail}{latency}",
+                UiTheme.Green,
+                ShowDashboard);
         }
     }
 
     private void UpdateTrayStatus(CheckResult? result)
     {
         var status = result?.Status ?? LinkStatus.Unknown;
-        _tray.Icon = TrayIconFactory.GetStatusIcon(status, _paused);
+
+        // Only touch the shell icon when the state actually changes. Re-sending
+        // the same image on every check makes Explorer re-register the icon and
+        // can leave stale copies in the taskbar overflow.
+        if (status != _trayIconStatus || _paused != _trayIconPaused)
+        {
+            _tray.Icon = TrayIconFactory.GetStatusIcon(status, _paused);
+            _trayIconStatus = status;
+            _trayIconPaused = _paused;
+        }
 
         string state = _paused ? "Paused" : Friendly(status);
         string latency = !_paused && result?.LatencyMs is double ms ? $" \u00b7 {ms:0} ms" : "";
-        string trayText = $"NetWatch \u2014 {state}{latency}";
-        _tray.Text = Truncate(trayText, 63);
+        string trayText = Truncate($"NetWatch \u2014 {state}{latency}", 63);
+        if (_tray.Text != trayText)
+            _tray.Text = trayText;
 
         if (_paused)
         {
@@ -535,8 +559,9 @@ internal sealed class TrayApp : ApplicationContext
 
         try { _showEvent.Dispose(); } catch { }
 
-        _tray.Visible = false;
-        _tray.Dispose();
+        NotificationToast.Shutdown();
+
+        CleanupTray();
         _menu.Dispose();
         _engine.Dispose();
 
@@ -545,6 +570,34 @@ internal sealed class TrayApp : ApplicationContext
         _form.Dispose();
 
         ExitThread();
+    }
+
+    private void CleanupTray()
+    {
+        if (_trayCleanedUp) return;
+        _trayCleanedUp = true;
+
+        try
+        {
+            _tray.Visible = false;
+            // Windows 10 keeps showing the last tray frame if only Visible is
+            // cleared, so drop the icon reference as well and then dispose.
+            _tray.Icon = null;
+        }
+        catch
+        {
+            // The shell may already be shutting down.
+        }
+
+        try { _tray.Dispose(); } catch { }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            CleanupTray();
+
+        base.Dispose(disposing);
     }
 
     private static string Truncate(string text, int max) =>

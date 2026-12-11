@@ -46,8 +46,8 @@ internal sealed class MainForm : Form
         BackColor = UiTheme.Bg;
         ForeColor = UiTheme.Text;
         Font = UiTheme.FontBody;
-        ClientSize = new Size(1120, 646);
-        MinimumSize = new Size(1000, 560);
+        ClientSize = new Size(1120, 700);
+        MinimumSize = new Size(1000, 620);
         StartPosition = FormStartPosition.CenterScreen;
         Icon = TrayIconFactory.LoadAppIcon();
         DoubleBuffered = true;
@@ -70,11 +70,11 @@ internal sealed class MainForm : Form
             Margin = new Padding(0),
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 164));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 108));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 196));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));
         Controls.Add(root);
 
         _header.Dock = DockStyle.Fill;
@@ -152,7 +152,7 @@ internal sealed class MainForm : Form
             _intervalBox.Items.Add(item);
         }
 
-        _intervalBox.Width = 110;
+        _intervalBox.Width = 128;
         _intervalBox.Height = 28;
         _intervalBox.FlatStyle = FlatStyle.Flat;
         _intervalBox.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -254,27 +254,13 @@ internal sealed class MainForm : Form
 
     private static Button MakeButton(string text, bool accent, int width)
     {
-        var button = new Button
+        return new TechButton
         {
             Text = text,
             Width = width,
-            Height = 30,
-            FlatStyle = FlatStyle.Flat,
-            BackColor = accent ? Color.FromArgb(25, 61, 39) : UiTheme.SurfaceAlt,
-            ForeColor = accent ? Color.FromArgb(190, 255, 200) : UiTheme.Text,
-            Font = UiTheme.FontBody,
-            Cursor = Cursors.Hand,
+            Accent = accent,
             Margin = new Padding(8, 5, 0, 0),
-            UseVisualStyleBackColor = false,
         };
-        button.FlatAppearance.BorderColor = accent ? Color.FromArgb(51, 128, 66) : UiTheme.Border;
-        button.FlatAppearance.MouseOverBackColor = accent
-            ? Color.FromArgb(33, 78, 49)
-            : Color.FromArgb(33, 44, 56);
-        button.FlatAppearance.MouseDownBackColor = accent
-            ? Color.FromArgb(20, 48, 31)
-            : Color.FromArgb(24, 33, 43);
-        return button;
     }
 
     private void OnIntervalDrawItem(object? sender, DrawItemEventArgs e)
@@ -444,9 +430,7 @@ internal sealed class MainForm : Form
 
     public void SetEvents(IEnumerable<(DateTime Time, string Message)> events)
     {
-        _eventsSection.List.ClearAll();
-        foreach (var (time, message) in events)
-            _eventsSection.List.AddEvent(time, message);
+        _eventsSection.List.SetEvents(events);
     }
 
     public void AddEvent(DateTime time, string message) => _eventsSection.List.AddEvent(time, message);

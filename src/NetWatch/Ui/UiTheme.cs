@@ -4,29 +4,40 @@ namespace NetWatch;
 
 internal static class UiTheme
 {
-    public static readonly Color Bg = Color.FromArgb(10, 14, 19);
-    public static readonly Color Surface = Color.FromArgb(19, 26, 34);
-    public static readonly Color SurfaceAlt = Color.FromArgb(25, 34, 44);
-    public static readonly Color Border = Color.FromArgb(41, 53, 66);
+    // Deep navy/charcoal palette with a cyan accent for a technical console look.
+    public static readonly Color Bg = Color.FromArgb(7, 11, 16);
+    public static readonly Color Surface = Color.FromArgb(15, 23, 32);
+    public static readonly Color SurfaceAlt = Color.FromArgb(19, 29, 40);
+    public static readonly Color SurfaceHover = Color.FromArgb(27, 39, 52);
+    public static readonly Color Border = Color.FromArgb(35, 50, 66);
+    public static readonly Color BorderSoft = Color.FromArgb(26, 38, 51);
     public static readonly Color Text = Color.FromArgb(230, 237, 243);
-    public static readonly Color Muted = Color.FromArgb(143, 155, 170);
-    public static readonly Color Dim = Color.FromArgb(100, 112, 127);
+    public static readonly Color Muted = Color.FromArgb(147, 164, 184);
+    public static readonly Color Dim = Color.FromArgb(100, 116, 139);
     public static readonly Color Green = Color.FromArgb(63, 185, 80);
     public static readonly Color Amber = Color.FromArgb(210, 153, 34);
     public static readonly Color Red = Color.FromArgb(248, 81, 73);
     public static readonly Color Blue = Color.FromArgb(88, 166, 255);
     public static readonly Color Gray = Color.FromArgb(125, 133, 144);
+    public static readonly Color Accent = Color.FromArgb(56, 189, 248);
+    public static readonly Color AccentSoft = Color.FromArgb(14, 165, 233);
 
-    public static readonly Font FontBody = new("Segoe UI", 9f);
-    public static readonly Font FontSmall = new("Segoe UI", 8.25f);
-    public static readonly Font FontTiny = new("Segoe UI", 7.75f);
-    public static readonly Font FontTitle = new("Segoe UI Semibold", 8f);
-    public static readonly Font FontValue = new("Segoe UI Semibold", 12.5f);
-    public static readonly Font FontValueSmall = new("Segoe UI Semibold", 10.5f);
-    public static readonly Font FontValueIp = new("Segoe UI Semibold", 9.5f);
-    public static readonly Font FontHuge = new("Segoe UI Semibold", 21f);
-    public static readonly Font FontMuted = new("Segoe UI", 8.75f);
-    public static readonly Font FontMono = new("Consolas", 8.25f);
+    private const string UiFamily = "Bahnschrift";
+    private const string UiSemiBold = "Bahnschrift SemiBold";
+    private const string UiLight = "Bahnschrift Light";
+    private const string MonoFamily = "Consolas";
+
+    // Bahnschrift is a technical DIN-style face shipped with Windows 10/11.
+    public static readonly Font FontBody = new(UiFamily, 9.5f);
+    public static readonly Font FontSmall = new(UiFamily, 8.75f);
+    public static readonly Font FontTiny = new(UiLight, 8f);
+    public static readonly Font FontTitle = new(UiSemiBold, 8.5f);
+    public static readonly Font FontValue = new(UiSemiBold, 13.5f);
+    public static readonly Font FontValueSmall = new(UiSemiBold, 11f);
+    public static readonly Font FontValueIp = new(MonoFamily, 10f);
+    public static readonly Font FontHuge = new(UiSemiBold, 22f);
+    public static readonly Font FontMuted = new(UiFamily, 9f);
+    public static readonly Font FontMono = new(MonoFamily, 8.75f);
 
     private static readonly Dictionary<Color, SolidBrush> BrushCache = new();
 
@@ -38,6 +49,15 @@ internal static class UiTheme
             BrushCache[color] = brush;
         }
         return brush;
+    }
+
+    public static Color Blend(Color from, Color to, double amount)
+    {
+        amount = Math.Clamp(amount, 0, 1);
+        return Color.FromArgb(
+            (int)(from.R + (to.R - from.R) * amount),
+            (int)(from.G + (to.G - from.G) * amount),
+            (int)(from.B + (to.B - from.B) * amount));
     }
 
     /// <summary>Latency bands: good (green) up to 90 ms, watch (amber) up to 120 ms, slow (red) above.</summary>

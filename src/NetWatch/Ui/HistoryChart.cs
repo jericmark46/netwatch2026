@@ -34,7 +34,7 @@ internal sealed class HistoryChart : Control
 
     private RectangleF PlotRect()
     {
-        int left = S(46);
+        int left = S(58);
         int top = S(8);
         int right = Math.Max(left + 20, Width - S(10));
         int bottom = Math.Max(top + 20, Height - S(30));

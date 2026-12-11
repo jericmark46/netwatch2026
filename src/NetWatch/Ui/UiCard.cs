@@ -72,15 +72,24 @@ internal sealed class UiCard : RoundedPanel
         if (width <= 10) return;
 
         int y = padTop;
+
+        // Accent tick before the card title.
+        using (var accent = new SolidBrush(UiTheme.Accent))
+            g.FillRectangle(accent, padX, y + S(3), S(3), S(10));
+
         g.DrawString(Title.ToUpperInvariant(), UiTheme.FontTitle, UiTheme.Brush(UiTheme.Muted),
-            new RectangleF(padX, y, width, S(16)));
-        y += S(20);
+            new RectangleF(padX + S(10), y, width - S(10), S(16)));
+
+        y += S(18);
+        using (var separator = new Pen(UiTheme.BorderSoft))
+            g.DrawLine(separator, padX, y, Width - padX, y);
+        y += S(8);
 
         if (!string.IsNullOrWhiteSpace(Value))
         {
             var valueColor = ValueColor ?? UiTheme.Text;
             var measured = g.MeasureString(Value, ValueFont, width);
-            float valueHeight = Math.Min(measured.Height, S(38));
+            float valueHeight = Math.Min(measured.Height, S(40));
             g.DrawString(Value, ValueFont, UiTheme.Brush(valueColor),
                 new RectangleF(padX, y, width, valueHeight),
                 SingleLineValue ? ValueFormat : null);
@@ -98,7 +107,7 @@ internal sealed class UiCard : RoundedPanel
 
         if (Rows.Count == 0) return;
 
-        int labelWidth = Math.Min(S(82), width / 3);
+        int labelWidth = Math.Min(S(84), width / 3);
         int valueWidth = width - labelWidth;
         int available = Height - y - S(12);
         if (available <= 0) return;
@@ -108,7 +117,7 @@ internal sealed class UiCard : RoundedPanel
 
         foreach (var (label, value) in Rows)
         {
-            g.DrawString(label, UiTheme.FontSmall, UiTheme.Brush(UiTheme.Dim),
+            g.DrawString(label, UiTheme.FontTiny, UiTheme.Brush(UiTheme.Dim),
                 new RectangleF(padX, y + S(1), labelWidth, rowHeight));
             g.DrawString(string.IsNullOrWhiteSpace(value) ? "\u2014" : value,
                 UiTheme.FontSmall, UiTheme.Brush(UiTheme.Text),
